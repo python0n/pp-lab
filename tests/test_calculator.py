@@ -154,3 +154,59 @@ def test_relax_on(client, monkeypatch):
     # osu!mania has no relax: RX is dropped
     m = calc(client, mods="RX", mode=3)
     assert not m["play"]["relax"] and len(m["variants"]) == 3
+
+
+def run_binary(variant: str, scores: list[dict]) -> list[dict]:
+    import json
+    import subprocess
+    exe = ROOT / "calc" / "target" / "release" / "pp_lab"
+    out = subprocess.run([str(exe)], input=json.dumps({"variant": variant, "scores": scores}),
+                         capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_skill_variant(tmp_path):
+    short, long_ = tmp_path / "short.osu", tmp_path / "long.osu"
+    make_map(short, circles=150)
+    make_map(long_, circles=1500)
+    base = {"mode": 0, "mods": 0, "acc": 99.0}
+    r = run_binary("skill", [
+        dict(base, id=1, map=str(short)),
+        dict(base, id=2, map=str(short), nmiss=3, combo=60),
+        dict(base, id=3, map=str(long_)),
+        dict(base, id=4, map=str(short), mods=64),
+        dict(base, id=5, map=str(short), mode=1),
+    ])
+    fc, missed, longer, dt, taiko = r
+    assert fc["error"] is None and fc["pp"] > 0
+    assert missed["pp"] < fc["pp"]
+    assert longer["pp"] > fc["pp"]          # length comes from the miss model
+    assert dt["pp"] > fc["pp"]
+    assert taiko["error"]                   # osu!std only
+
+
+def test_skill_v2_misses(tmp_path):
+    m = tmp_path / "m.osu"
+    make_map(m, circles=600)
+    base = {"mode": 0, "map": str(m), "acc": 99.0}
+    r = run_binary("skill_v2", [
+        dict(base, id=1, mods=0),
+        dict(base, id=2, mods=0, nmiss=3, combo=300),
+        dict(base, id=3, mods=1, nmiss=240, combo=40, acc=60.0),
+    ])
+    v1 = run_binary("skill", [dict(base, id=3, mods=1, nmiss=240, combo=40, acc=60.0)])[0]
+    fc, few, failed = r
+    assert fc["error"] is None and few["pp"] < fc["pp"]
+    assert failed["pp"] < 0.05 * fc["pp"]   # half of the map failed on NF is worth ~nothing
+    assert failed["pp"] < v1["pp"]          # the v1 bug
+
+
+def test_skill_diverse_profile():
+    sys.path.insert(0, str(ROOT))
+    from pplab.recalc import _mix, diverse_total, weighted_total
+    farm = [(300.0 - i, _mix(0.9, 0.2, 0.05)) for i in range(40)]
+    kinds = [(0.9, 0.2, 0.05), (0.3, 0.9, 0.05), (0.6, 0.6, 0.3), (0.5, 0.3, 0.8)]
+    varied = [(300.0 - i, _mix(*kinds[i % 4])) for i in range(40)]
+    normal = weighted_total([p for p, _ in farm])
+    assert diverse_total(farm) < diverse_total(varied) < normal + 1e-6
+    assert diverse_total([(100.0, None)]) == pytest.approx(weighted_total([100.0]))

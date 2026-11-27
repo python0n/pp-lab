@@ -38,6 +38,226 @@
       {"pl": "Zmiany we wszystkich trybach, opisane w newsie osu! z 29.10.2025.", "en": "Changes to all modes, described in the osu! news post from 29.10.2025."}
     ]
   },
+  {
+    "id": "skill",
+    "group": "proposal",
+    "profile": "diverse",
+    "name": {
+      "pl": "Rework umiejętności",
+      "en": "Skill rework"
+    },
+    "period": {
+      "pl": "propozycja, wersja 1",
+      "en": "proposal, version 1"
+    },
+    "description": {
+      "pl": "Eksperymentalny rework. Zamiast pytać, jak trudna jest mapa, pyta, jak dobry musi być gracz, żeby zagrać dokładnie ten wynik. Trudność fragmentów mapy bierze z obecnego wzoru osu!, ale długość, missy i trudne fragmenty liczy po swojemu. Tylko osu!std.",
+      "en": "An experimental rework. Instead of asking how hard the map is, it asks how good a player has to be to set exactly this score. It takes the difficulty of each part of the map from the current osu! formula, but handles length, misses and hard sections its own way. osu!std only."
+    },
+    "changes": [
+      {
+        "pl": "Wynik wart jest tyle, ile umiejętności trzeba, żeby go zagrać w co drugiej próbie.",
+        "en": "A score is worth the skill needed to set it in every second attempt."
+      },
+      {
+        "pl": "Brak osobnego bonusu za długość: dłuższa mapa to po prostu więcej okazji do missa.",
+        "en": "No separate length bonus: a longer map is simply more chances to miss."
+      },
+      {
+        "pl": "Missy kosztują mniej na mapach z jednym bardzo trudnym fragmentem, a więcej na równych mapach.",
+        "en": "Misses cost less on maps with one very hard section and more on even maps."
+      },
+      {
+        "pl": "Celność z szacowanego rozrzutu trafień w milisekundach, a nie z samego procentu.",
+        "en": "Accuracy from the estimated hit spread in milliseconds, not from the percentage alone."
+      },
+      {
+        "pl": "Profil: kolejne wyniki na mapach o bardzo podobnym charakterze ważą mniej.",
+        "en": "Profile: further scores on maps of a very similar kind weigh less."
+      }
+    ],
+    "details": {
+      "label": {
+        "pl": "Jak dokładnie to działa",
+        "en": "How exactly it works"
+      },
+      "sections": [
+        {
+          "title": {
+            "pl": "1. Trudność każdego fragmentu",
+            "en": "1. Difficulty of every part"
+          },
+          "text": {
+            "pl": "Obecny wzór osu! liczy trudność aim dla krótkich odcinków mapy oraz tappingu i czytania dla każdego obiektu (z FL dochodzi flashlight). Ten rework bierze te wartości i przelicza je na te same jednostki co ocena mapy w danej umiejętności. Dzięki temu wiadomo, które fragmenty są trudniejsze od reszty i o ile.",
+            "en": "The current osu! formula calculates aim difficulty for short sections of the map and tapping and reading difficulty for every object (plus flashlight with FL). This rework takes those values and converts them to the same units as the map's rating in that skill, so it knows which parts are harder than the rest and by how much."
+          }
+        },
+        {
+          "title": {
+            "pl": "2. Szansa na missa",
+            "en": "2. Chance of a miss"
+          },
+          "text": {
+            "pl": "Przyjmujemy, że gracz o danym poziomie missuje obiekt tym częściej, im bardziej ten obiekt przekracza jego poziom. Spadek jest bardzo stromy: obiekty wyraźnie łatwiejsze od gracza prawie nigdy nie dają missa, a te na granicy jego możliwości dają go często. Suma tych szans po całej mapie to oczekiwana liczba missów dla gracza na tym poziomie.",
+            "en": "A player of a given level misses an object more often the more it exceeds their level. The drop is very steep: objects clearly below the player almost never cause a miss, while those at the edge of their ability often do. The sum of these chances over the whole map is the expected number of misses for a player at that level."
+          }
+        },
+        {
+          "title": {
+            "pl": "3. Poziom potrzebny do wyniku",
+            "en": "3. Level needed for the score"
+          },
+          "text": {
+            "pl": "Szukany jest poziom, przy którym taki wynik albo lepszy wychodzi w połowie prób. Dla FC to poziom, przy którym gracz ma 50% szans na FC. Z tego wynikają trzy rzeczy: długa mapa wymaga wyższego poziomu, bo każdy obiekt to kolejna okazja do pomyłki; pojedynczy trudny skok nie robi z mapy farmy, bo to tylko jeden obiekt; missy na mapie z trudnym fragmentem kosztują mniej, bo wzór zakłada, że padły właśnie tam.",
+            "en": "The rework looks for the level at which this score or a better one happens in half of the attempts. For an FC that is the level with a 50% chance to FC. Three things follow: a long map needs a higher level, because every object is another chance to fail; a single hard jump does not turn a map into a farm map, because it is only one object; misses on a map with a hard section cost less, because the formula assumes they happened there."
+          }
+        },
+        {
+          "title": {
+            "pl": "4. Z poziomu na pp",
+            "en": "4. From level to pp"
+          },
+          "text": {
+            "pl": "Poziom jest mnożnikiem ocen mapy w aim, tappingu, czytaniu (i flashlight z FL). Każda umiejętność zamienia się na pp tą samą krzywą co w osu!, a potem są łączone tak, że mapa trudna w kilku umiejętnościach daje więcej, ale nie tyle, co zwykła suma.",
+            "en": "The level is a multiplier of the map's aim, tapping and reading ratings (and flashlight with FL). Each skill is turned into pp with the same curve as in osu!, and then they are combined so that a map hard in several skills gives more, but not as much as a plain sum."
+          }
+        },
+        {
+          "title": {
+            "pl": "5. Celność",
+            "en": "5. Accuracy"
+          },
+          "text": {
+            "pl": "Z liczby 300, 100 i 50 na kółkach szacowany jest rozrzut trafień w milisekundach, z uwzględnieniem OD i modów zmieniających tempo. Mniejszy rozrzut daje więcej pp. Krótka seria samych 300 to słabszy dowód niż długa, więc długie mapy z wysoką celnością dają tu więcej. HD daje drobny bonus.",
+            "en": "From the number of 300s, 100s and 50s on circles the rework estimates the hit spread in milliseconds, taking OD and speed-changing mods into account. A smaller spread gives more pp. A short run of only 300s is weaker proof than a long one, so long maps with high accuracy give more here. HD gives a small bonus."
+          }
+        },
+        {
+          "title": {
+            "pl": "6. Profil gracza",
+            "en": "6. Player profile"
+          },
+          "text": {
+            "pl": "Najlepsze wyniki liczą się jak zwykle (0,95 do potęgi miejsca), ale za każdy lepszy wynik na mapie o niemal takim samym układzie umiejętności waga spada o kolejne 3% (najwyżej 30 razy). Gracz, który ma 50 bardzo podobnych map w topie, traci więcej niż ktoś z różnorodnymi wynikami.",
+            "en": "Top scores are weighted as usual (0.95 to the power of the position), but every better score on a map with almost the same skill mix lowers the weight by another 3% (at most 30 times). A player with 50 very similar maps in their top loses more than someone with varied scores."
+          }
+        },
+        {
+          "title": {
+            "pl": "Czego jeszcze nie ma",
+            "en": "What is not there yet"
+          },
+          "text": {
+            "pl": "To pierwsza wersja. Wzór nie czyta jeszcze replayów, więc nie zna prawdziwego rozrzutu trafień ani miejsc missów, tylko je szacuje z liczb w wyniku. Missy w nim kosztują wyraźnie mniej niż w osu!, a długie, równe mapy (np. długie streamy) dają wyraźnie więcej. Liczby są dobrane tak, żeby FC wychodziły podobnie do obecnego osu!, a różnice brały się z samego sposobu liczenia. Nie ma wersji dla RX i AP.",
+            "en": "This is the first version. It does not read replays yet, so it does not know the real hit spread or where the misses happened, it only estimates them from the score's numbers. Misses cost clearly less than in osu!, and long, even maps (e.g. long streams) give clearly more. The numbers are tuned so that FCs come out close to current osu!, and the differences come from the method itself. There is no version for RX and AP."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_v2",
+    "group": "proposal",
+    "profile": "diverse",
+    "name": {
+      "pl": "Rework umiejętności v2",
+      "en": "Skill rework v2"
+    },
+    "period": {
+      "pl": "propozycja, wersja 2",
+      "en": "proposal, version 2"
+    },
+    "description": {
+      "pl": "Druga wersja reworku umiejętności. Ten sam pomysł co w v1 (wynik jest wart tyle, ile umiejętności trzeba, żeby go zagrać), ale z naprawionym błędem: w v1 zagrania na NF z setkami missów dostawały kilkaset pp. Tylko osu!std.",
+      "en": "The second version of the skill rework. Same idea as v1 (a score is worth the skill needed to set it), but with v1's bug fixed: there, NF plays with hundreds of misses got several hundred pp. osu!std only."
+    },
+    "changes": [
+      {
+        "pl": "Nowy mnożnik konsekwencji: liczy się, jaką część mapy gracz faktycznie zagrał i ile było missów. Zagranie z połową zawalonej mapy daje praktycznie zero.",
+        "en": "New consistency multiplier: what part of the map the player actually played and how many misses there were. A play with half of the map failed gives practically nothing."
+      },
+      {
+        "pl": "Żaden fragment nie liczy się jako trudniejszy od oceny samej mapy, więc długa mapa nie zbiera bez końca bonusu za długość.",
+        "en": "No part counts as harder than the map's own rating, so a long map cannot pile up an endless length bonus."
+      },
+      {
+        "pl": "Umiejętności łączone tak jak w osu!, więc mapy z jedną umiejętnością (same streamy albo same skoki) nie są już zawyżone.",
+        "en": "Skills are combined like in osu!, so maps with one skill (only streams or only jumps) are no longer overrated."
+      },
+      {
+        "pl": "Celność i profil gracza bez zmian względem v1.",
+        "en": "Accuracy and the player profile are unchanged from v1."
+      }
+    ],
+    "details": {
+      "label": {
+        "pl": "Jak dokładnie to działa",
+        "en": "How exactly it works"
+      },
+      "sections": [
+        {
+          "title": {
+            "pl": "1. Poziom potrzebny do wyniku",
+            "en": "1. Level needed for the score"
+          },
+          "text": {
+            "pl": "Tak jak w v1: z obecnego wzoru osu! brana jest trudność każdego fragmentu mapy (aim, tapping, czytanie, z FL flashlight), a potem szukany jest poziom gracza, przy którym taki wynik albo lepszy wychodzi w połowie prób. Dla FC to poziom, przy którym gracz ma 50% szans na FC. Dłuższa mapa to więcej okazji do pomyłki, więc wymaga wyższego poziomu.",
+            "en": "As in v1: the difficulty of every part of the map (aim, tapping, reading, flashlight with FL) is taken from the current osu! formula, and the rework looks for the player level at which this score or a better one happens in half of the attempts. For an FC that is the level with a 50% chance to FC. A longer map is more chances to fail, so it needs a higher level."
+          }
+        },
+        {
+          "title": {
+            "pl": "2. Granica bonusu za długość",
+            "en": "2. Limit of the length bonus"
+          },
+          "text": {
+            "pl": "W v1 fragmenty trudniejsze od oceny mapy mogły dawać prawie nieograniczony wkład. W v2 każdy fragment liczy się najwyżej tak, jak cała mapa. Długość dalej coś daje, ale mapa dwa razy dłuższa daje tylko kilka procent więcej.",
+            "en": "In v1 parts harder than the map's rating could add an almost unlimited amount. In v2 every part counts at most as much as the whole map. Length still matters, but a map twice as long gives only a few percent more."
+          }
+        },
+        {
+          "title": {
+            "pl": "3. Konsekwencja",
+            "en": "3. Consistency"
+          },
+          "text": {
+            "pl": "Sam model z v1 zakładał, że wszystkie missy padły na najtrudniejszych fragmentach, przez co zawalenie połowy trudnej mapy prawie nic nie kosztowało. W v2 wynik jest dodatkowo mnożony przez dwie rzeczy: część mapy zagraną bez missów (do potęgi 3) oraz 1 / (1 + missy / 25). Kilka missów kosztuje trochę więcej niż w osu!, 20 missów zabiera około 60% wartości, a zagranie z NF i 40% missów daje około 1% wartości FC.",
+            "en": "v1's model alone assumed every miss happened on the hardest parts, so failing half of a hard map cost almost nothing. In v2 the score is also multiplied by two things: the part of the map played without misses (to the power of 3) and 1 / (1 + misses / 25). A few misses cost a bit more than in osu!, 20 misses take away about 60% of the value, and an NF play with 40% misses gives about 1% of the FC value."
+          }
+        },
+        {
+          "title": {
+            "pl": "4. Z poziomu na pp",
+            "en": "4. From level to pp"
+          },
+          "text": {
+            "pl": "Poziom mnoży oceny mapy w każdej umiejętności, a każda umiejętność zamienia się na pp tą samą krzywą co w osu!. W v2 łączone są tak samo jak w osu! (prawie jak suma), a skala jest dobrana tak, że FC wychodzą średnio tyle co w obecnym osu!.",
+            "en": "The level multiplies the map's rating in every skill, and each skill is turned into pp with the same curve as in osu!. In v2 they are combined the same way as in osu! (almost a sum), and the scale is set so that FCs come out on average the same as in current osu!."
+          }
+        },
+        {
+          "title": {
+            "pl": "5. Celność i profil",
+            "en": "5. Accuracy and profile"
+          },
+          "text": {
+            "pl": "Bez zmian względem v1: celność z szacowanego rozrzutu trafień na kółkach w milisekundach, a w profilu każdy lepszy wynik na mapie o niemal takim samym układzie umiejętności obniża wagę kolejnego o 3% (najwyżej 30 razy).",
+            "en": "Unchanged from v1: accuracy from the estimated hit spread on circles in milliseconds, and in the profile every better score on a map with almost the same skill mix lowers the next one's weight by 3% (at most 30 times)."
+          }
+        },
+        {
+          "title": {
+            "pl": "Czym różni się od osu!",
+            "en": "How it differs from osu!"
+          },
+          "text": {
+            "pl": "Na 46 mapach z serwera FC wychodzą średnio tak samo jak w osu!, kilka missów kosztuje trochę więcej, a kilkadziesiąt podobnie. Różnice: mapy z jednym bardzo trudnym fragmentem i długie, równe streamy dają więcej (osu! mocno tnie streamy grane z większym rozrzutem, ten wzór nie). Niska celność kosztuje mniej. Dalej nie czyta replayów i nie ma wersji dla RX i AP.",
+            "en": "On 46 maps from the server FCs come out on average the same as in osu!, a few misses cost a bit more, and dozens about the same. Differences: maps with one very hard part and long, even streams give more (osu! heavily cuts streams played with a larger hit spread, this formula does not). Low accuracy costs less. It still does not read replays and there is no version for RX and AP."
+          }
+        }
+      ]
+    }
+  },
   {"id": "osu_2025_03", "group": "era", "name": {"pl": "osu! marzec 2025", "en": "osu! March 2025"}, "period": {"pl": "mar 2025 - paź 2025", "en": "Mar 2025 - Oct 2025"}, "description": {"pl": "Historyczny wzór osu!, tylko osu!std.", "en": "Historical osu! formula, osu!std only."}, "changes": []},
   {"id": "osu_2024", "group": "era", "name": {"pl": "osu! październik 2024", "en": "osu! October 2024"}, "period": {"pl": "paź 2024 - mar 2025", "en": "Oct 2024 - Mar 2025"}, "description": {"pl": "Historyczny wzór osu!, tylko osu!std.", "en": "Historical osu! formula, osu!std only."}, "changes": []},
   {"id": "osu_2022", "group": "era", "name": {"pl": "osu! wrzesień 2022", "en": "osu! September 2022"}, "period": {"pl": "wrz 2022 - paź 2024", "en": "Sep 2022 - Oct 2024"}, "description": {"pl": "Historyczny wzór osu! bez poprawek Akatsuki, tylko osu!std.", "en": "Historical osu! formula without Akatsuki's tweaks, osu!std only."}, "changes": []},

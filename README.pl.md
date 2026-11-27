@@ -21,8 +21,11 @@ English version: [README.md](README.md).
 | `osu_2026_07` | obecna formuła osu! (rosu-pp, gałąź pp-update) |
 | `osu_2025_10` | osu! od października 2025 do lipca 2026 (rosu-pp 4.0) |
 | `osu_2025_03` ... `osu_2014_may` | starsze wersje osu!standard (rosu-pp-older, tylko reworki) |
+| `skill`, `skill_v2` | eksperymentalna propozycja: poziom gracza z modelu missów na bazie trudności z obecnego osu!, tylko osu!standard, tylko reworki (opis w `variants.json`); v2 naprawia zawyżanie zagrań z dużą liczbą missów z v1 |
 
 Nazwy i opisy widoczne na stronach są w `variants.json`. Kalkulator używa pierwszych trzech.
+Opcjonalne klucze: `details` (dłuższy, rozwijany opis na stronie reworków) i `"profile": "diverse"`
+(suma pp gracza, w której wyniki na mapach o bardzo podobnym układzie umiejętności ważą mniej, zobacz `pplab/recalc.py`).
 
 ## Wymagania
 

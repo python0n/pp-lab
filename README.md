@@ -22,8 +22,11 @@ Polish notes: [README.pl.md](README.pl.md).
 | `osu_2026_07` | current osu! formula (rosu-pp, pp-update branch) |
 | `osu_2025_10` | osu! October 2025 - July 2026 (rosu-pp 4.0) |
 | `osu_2025_03` ... `osu_2014_may` | older osu!standard versions (rosu-pp-older, reworks only) |
+| `skill`, `skill_v2` | experimental proposal: skill estimate from a miss model on top of the current osu! difficulty, osu!standard only, reworks only (description in `variants.json`); v2 fixes v1 overrating plays with many misses |
 
 Names and descriptions shown on the pages are in `variants.json`. The calculator uses the first three.
+Optional keys there: `details` (a longer, foldable description on the reworks page) and `"profile": "diverse"`
+(player totals where scores on maps with a very similar skill mix weigh less, see `pplab/recalc.py`).
 
 ## Requirements
 

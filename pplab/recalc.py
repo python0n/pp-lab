@@ -9,11 +9,14 @@ All passed scores (status 1, 2, 3) of unrestricted players on ranked and approve
 maps in the normal modes (0-3) are calculated.
 Player pp: best score on each map, weighted 0.95^n over all maps, plus the bonus
 416.6667 * (1 - 0.9994^map_count), exactly like bancho.
+A variant with "profile": "diverse" in variants.json also lowers the weight of a score
+for every better score on a map with a very similar skill mix (see diverse_total).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 import sys
 import time
@@ -39,6 +42,30 @@ def weighted_total(pps: list[float]) -> float:
     return weighted + bonus
 
 
+# "diverse" profile: every better score with almost the same skill mix lowers the weight
+DIVERSE_SIMILARITY = 0.995   # cosine of the (aim, speed, reading + fl) mix
+DIVERSE_FACTOR = 0.97        # per similar better score
+DIVERSE_MAX_SIMILAR = 30
+
+
+def _mix(aim: float, speed: float, cognition: float) -> tuple[float, float, float] | None:
+    n = math.sqrt(aim * aim + speed * speed + cognition * cognition)
+    return (aim / n, speed / n, cognition / n) if n > 0 else None
+
+
+def diverse_total(plays: list[tuple[float, tuple | None]]) -> float:
+    """plays: (pp, skill mix). Like weighted_total, but farming one kind of map counts less."""
+    plays = sorted(plays, key=lambda p: p[0], reverse=True)
+    total, seen = 0.0, []
+    for i, (pp, mix) in enumerate(plays):
+        similar = 0
+        if mix is not None:
+            similar = sum(1 for m in seen if m[0] * mix[0] + m[1] * mix[1] + m[2] * mix[2] >= DIVERSE_SIMILARITY)
+            seen.append(mix)
+        total += pp * 0.95**i * DIVERSE_FACTOR ** min(similar, DIVERSE_MAX_SIMILAR)
+    return total + 416.6667 * (1 - 0.9994 ** len(plays))
+
+
 def run_calc(variant: str, scores: list[dict]) -> list[dict]:
     payload = json.dumps({"variant": variant, "scores": scores})
     proc = subprocess.run([config.CALC_BIN], input=payload, capture_output=True, text=True)
@@ -47,7 +74,7 @@ def run_calc(variant: str, scores: list[dict]) -> list[dict]:
     return json.loads(proc.stdout)
 
 
-def recalc_mode(conn, variant: str, mode: int) -> None:
+def recalc_mode(conn, variant: str, mode: int, profile: str | None = None) -> None:
     started = time.time()
     with conn.cursor() as cur:
         cur.execute(
@@ -87,13 +114,17 @@ def recalc_mode(conn, variant: str, mode: int) -> None:
             ))
 
     # player pp: best score per map, weighted like bancho
-    best: dict[int, dict[str, float]] = {}
+    best: dict[int, dict[str, tuple]] = {}
     for row in results:
         uid, md5, pp = row[2], row[3], row[5]
         maps = best.setdefault(uid, {})
-        if pp > maps.get(md5, -1.0):
-            maps[md5] = pp
-    players = [(uid, weighted_total(list(m.values())), len(m)) for uid, m in best.items()]
+        if pp > maps.get(md5, (-1.0, None))[0]:
+            # row: aim 7, speed 8, acc 9, fl 10, reading 11
+            maps[md5] = (pp, _mix(row[7], row[8], row[10] + row[11]))
+    if profile == "diverse":
+        players = [(uid, diverse_total(list(m.values())), len(m)) for uid, m in best.items()]
+    else:
+        players = [(uid, weighted_total([p for p, _ in m.values()]), len(m)) for uid, m in best.items()]
     players.sort(key=lambda p: p[1], reverse=True)
 
     with conn.cursor() as cur:
@@ -150,6 +181,7 @@ def main() -> None:
         ap.error("give --variant, --default or --all")
 
     modes_by_variant = variant_modes()
+    profiles = {v["id"]: v.get("profile") for v in variants}
     conn = db.connect()
     db.ensure_schema(conn)
     for variant in chosen:
@@ -162,7 +194,7 @@ def main() -> None:
                 continue
             modes = [args.mode]
         for mode in modes:
-            recalc_mode(conn, variant, mode)
+            recalc_mode(conn, variant, mode, profiles.get(variant))
 
 
 if __name__ == "__main__":
